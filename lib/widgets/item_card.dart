@@ -8,7 +8,7 @@ class ItemCard extends StatelessWidget {
   final Item item;
   final VoidCallback onTap;
 
-  const ItemCard({required this.item, required this.onTap});
+  const ItemCard({super.key, required this.item, required this.onTap});
 
   IconData _getCategoryIcon(String category) {
     switch (category) {

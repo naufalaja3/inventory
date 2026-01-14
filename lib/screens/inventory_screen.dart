@@ -9,6 +9,8 @@ import 'item_statistic.dart';
 import 'setting.dart';
 
 class InventoryScreen extends StatefulWidget {
+  const InventoryScreen({super.key});
+
   @override
   _InventoryScreenState createState() => _InventoryScreenState();
 }
@@ -108,7 +110,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
             ),
 
             // Category Filter 
-            Container(
+            SizedBox(
               height: 50,
               child: ValueListenableBuilder(
                 valueListenable: Hive.box<Category>('categories').listenable(),

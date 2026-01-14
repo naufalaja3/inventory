@@ -9,7 +9,7 @@ import '../models/location_model.dart';
 class EditStockScreen extends StatefulWidget {
   final Item item;
 
-  const EditStockScreen({required this.item});
+  const EditStockScreen({super.key, required this.item});
 
   @override
   _EditStockScreenState createState() => _EditStockScreenState();
@@ -237,7 +237,7 @@ class _EditStockScreenState extends State<EditStockScreen> {
           Text('Category', style: TextStyle(fontWeight: FontWeight.w500)),
           SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _selectedCategory,
+            initialValue: _selectedCategory,
             style: TextStyle(color: Colors.black),
             dropdownColor: Colors.white,
             decoration: InputDecoration(
@@ -266,7 +266,7 @@ class _EditStockScreenState extends State<EditStockScreen> {
           Text('Location', style: TextStyle(fontWeight: FontWeight.w500)),
           SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            value: _selectedLocation,
+            initialValue: _selectedLocation,
             style: TextStyle(color: Colors.black),
             dropdownColor: Colors.white,
             decoration: InputDecoration(

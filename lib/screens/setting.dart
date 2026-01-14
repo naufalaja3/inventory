@@ -7,6 +7,8 @@ import 'inventory_screen.dart';
 import 'item_statistic.dart';
 
 class SettingScreen extends StatelessWidget {
+  const SettingScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -30,7 +32,7 @@ class SettingScreen extends StatelessWidget {
                 color: Color(0xFF5B7FC7),
               ),
               value: themeProvider.isDarkMode,
-              activeColor: Color(0xFF5B7FC7),
+              activeThumbColor: Color(0xFF5B7FC7),
               onChanged: (value) {
                 themeProvider.toggleTheme();
                 ScaffoldMessenger.of(context).showSnackBar(

@@ -4,6 +4,8 @@ import '../models/category_model.dart';
 import '../models/item_model.dart';
 
 class ManageCategoriesScreen extends StatefulWidget {
+  const ManageCategoriesScreen({super.key});
+
   @override
   _ManageCategoriesScreenState createState() => _ManageCategoriesScreenState();
 }

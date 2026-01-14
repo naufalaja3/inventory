@@ -8,6 +8,8 @@ import '../models/location_model.dart';
 
 
 class AddNewStockScreen extends StatefulWidget {
+  const AddNewStockScreen({super.key});
+
   @override
   _AddNewStockScreenState createState() => _AddNewStockScreenState();
 }
@@ -201,7 +203,7 @@ class _AddNewStockScreenState extends State<AddNewStockScreen> {
             Text('Select Category', style: TextStyle(fontWeight: FontWeight.w500)), // Label tetap putih
             SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedCategory,
+              initialValue: _selectedCategory,
               style: TextStyle(color: Colors.black), 
               dropdownColor: Colors.white, 
               decoration: InputDecoration(
@@ -238,7 +240,7 @@ class _AddNewStockScreenState extends State<AddNewStockScreen> {
              Text('Select Location', style: TextStyle(fontWeight: FontWeight.w500)), 
             SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              value: _selectedLocation,
+              initialValue: _selectedLocation,
               style: TextStyle(color: Colors.black), 
               dropdownColor: Colors.white,
               decoration: InputDecoration(

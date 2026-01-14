@@ -5,6 +5,8 @@ import 'inventory_screen.dart';
 import 'setting.dart';
 
 class ItemStatisticScreen extends StatelessWidget {
+  const ItemStatisticScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(

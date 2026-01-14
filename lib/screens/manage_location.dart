@@ -4,6 +4,8 @@ import '../models/location_model.dart';
 import '../models/item_model.dart';
 
 class ManageLocationsScreen extends StatefulWidget {
+  const ManageLocationsScreen({super.key});
+
   @override
   _ManageLocationsScreenState createState() => _ManageLocationsScreenState();
 }
