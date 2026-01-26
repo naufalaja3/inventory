@@ -7,6 +7,8 @@ import 'add_new_stock_screen.dart';
 import 'edit_stock_screen.dart';
 import 'item_statistic.dart';
 import 'setting.dart';
+import '../services/pdf_service.dart';
+import '../models/category_model.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -16,6 +18,142 @@ class InventoryScreen extends StatefulWidget {
 }
 
 class _InventoryScreenState extends State<InventoryScreen> {
+  // Tambahkan fungsi ini di dalam class _InventoryScreenState
+
+void _showPrintOptions(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (context) => Container(
+      padding: EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Print Options',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 16),
+          
+          // Print All Items
+          ListTile(
+            leading: Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Color(0xFFE8EEF7),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(Icons.inventory_2, color: Color(0xFF5B7FC7)),
+            ),
+            title: Text('Print All Items'),
+            subtitle: Text('Export all inventory items'),
+            trailing: Icon(Icons.chevron_right),
+            onTap: () async {
+              Navigator.pop(context);
+              final items = Hive.box<Item>('items').values.toList();
+              
+              if (items.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('No items to print')),
+                );
+                return;
+              }
+              
+              await PdfService.printAllItems(items);
+            },
+          ),
+          
+          Divider(),
+          
+          // Print by Category
+          ListTile(
+            leading: Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Color(0xFFE8EEF7),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(Icons.category, color: Color(0xFF5B7FC7)),
+            ),
+            title: Text('Print by Category'),
+            subtitle: Text('Export items by specific category'),
+            trailing: Icon(Icons.chevron_right),
+            onTap: () {
+              Navigator.pop(context);
+              _showCategorySelection(context);
+            },
+          ),
+          
+          SizedBox(height: 16),
+        ],
+      ),
+    ),
+  );
+}
+
+void _showCategorySelection(BuildContext context) {
+  final categories = Hive.box<Category>('categories').values.toList();
+  
+  if (categories.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('No categories available')),
+    );
+    return;
+  }
+  
+  showModalBottomSheet(
+    context: context,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (context) => Container(
+      padding: EdgeInsets.all(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Select Category',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 16),
+          
+          ...categories.map((category) {
+            final items = Hive.box<Item>('items')
+                .values
+                .where((item) => item.category == category.name)
+                .toList();
+            
+            return ListTile(
+              leading: Icon(Icons.folder, color: Color(0xFF5B7FC7)),
+              title: Text(category.name),
+              subtitle: Text('${items.length} items'),
+              trailing: Icon(Icons.print),
+              onTap: () async {
+                Navigator.pop(context);
+                
+                if (items.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('No items in this category')),
+                  );
+                  return;
+                }
+                
+                await PdfService.printByCategory(category.name, 
+                    Hive.box<Item>('items').values.toList());
+              },
+            );
+          }).toList(),
+          
+          SizedBox(height: 16),
+        ],
+      ),
+    ),
+  );
+}
   String selectedCategory = 'All Items';
   String searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
@@ -80,6 +218,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
           title: Text('Inventory', style: TextStyle(fontWeight: FontWeight.bold)),
           centerTitle: true,
           automaticallyImplyLeading: false,
+          actions: [
+            // TAMBAHKAN TOMBOL PRINT DI SINI
+            IconButton(
+              icon: Icon(Icons.print),
+              onPressed: () => _showPrintOptions(context),
+              tooltip: 'Print Report',
+            ),
+          ],
         ),
         body: Column(
           children: [

@@ -1,3 +1,5 @@
+// FILE: lib/screens/item_statistic_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -27,17 +29,21 @@ class ItemStatisticScreen extends StatelessWidget {
         builder: (context, Box<Item> box, _) {
           final items = box.values.toList();
           
-          // Hitung jumlah item per kategori
-          Map<String, int> categoryCount = {};
+          // PERUBAHAN: Hitung TOTAL QUANTITY per kategori (bukan jumlah item)
+          Map<String, int> categoryQuantity = {};
+          int totalItems = 0;
+          
           for (var item in items) {
-            categoryCount[item.category] = (categoryCount[item.category] ?? 0) + 1;
+            categoryQuantity[item.category] = 
+                (categoryQuantity[item.category] ?? 0) + item.quantity;
+            totalItems += 1;
           }
 
-          // Total items
-          int totalItems = items.length;
+          // Total quantity semua barang
+          int totalQuantity = categoryQuantity.values.fold(0, (sum, qty) => sum + qty);
 
           // Jika tidak ada item
-          if (totalItems == 0) {
+          if (totalQuantity == 0 || items.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -62,53 +68,99 @@ class ItemStatisticScreen extends StatelessWidget {
             padding: EdgeInsets.all(16),
             child: Column(
               children: [
-                // Total Items Card
-                Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.inventory_2, size: 40, color: Color(0xFF5B7FC7)),
-                        SizedBox(width: 16),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Total Items',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              '$totalItems',
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF5B7FC7),
-                              ),
-                            ),
-                          ],
+                // Total Items & Quantity Cards
+                Row(
+                  children: [
+                    // Total Items Card
+                    Expanded(
+                      child: Card(
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                      ],
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              Icon(Icons.inventory_2, size: 32, color: Color(0xFF5B7FC7)),
+                              SizedBox(height: 8),
+                              Text(
+                                'Total Items',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                '$totalItems',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF5B7FC7),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    
+                    SizedBox(width: 12),
+                    
+                    // Total Quantity Card
+                    Expanded(
+                      child: Card(
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              Icon(Icons.shopping_cart, size: 32, color: Color(0xFF4CAF50)),
+                              SizedBox(height: 8),
+                              Text(
+                                'Total Quantity',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                '$totalQuantity',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF4CAF50),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
 
                 SizedBox(height: 24),
 
                 // Pie Chart
                 Text(
-                  'Category Distribution',
+                  'Quantity Distribution',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'By Category',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Colors.grey[600],
                   ),
                 ),
                 SizedBox(height: 16),
@@ -117,7 +169,7 @@ class ItemStatisticScreen extends StatelessWidget {
                   height: 300,
                   child: PieChart(
                     PieChartData(
-                      sections: _buildPieChartSections(categoryCount, totalItems),
+                      sections: _buildPieChartSections(categoryQuantity, totalQuantity),
                       centerSpaceRadius: 60,
                       sectionsSpace: 2,
                       borderData: FlBorderData(show: false),
@@ -146,15 +198,18 @@ class ItemStatisticScreen extends StatelessWidget {
                   physics: NeverScrollableScrollPhysics(),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    childAspectRatio: 2,
+                    childAspectRatio: 1.5,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                   ),
-                  itemCount: categoryCount.length,
+                  itemCount: categoryQuantity.length,
                   itemBuilder: (context, index) {
-                    final entry = categoryCount.entries.elementAt(index);
-                    final percentage = (entry.value / totalItems * 100).toStringAsFixed(1);
+                    final entry = categoryQuantity.entries.elementAt(index);
+                    final percentage = (entry.value / totalQuantity * 100).toStringAsFixed(1);
                     final color = _getCategoryColor(entry.key);
+                    
+                    // Hitung jumlah item di kategori ini
+                    final itemCount = items.where((item) => item.category == entry.key).length;
 
                     return Container(
                       padding: EdgeInsets.all(16),
@@ -190,12 +245,46 @@ class ItemStatisticScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 8),
+                          SizedBox(height: 12),
                           Text(
-                            '${entry.value} items ($percentage%)',
+                            '$itemCount items',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '${entry.value}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 3),
+                                child: Text(
+                                  'qty',
+                                  style: TextStyle(
+                                    color: Colors.white70,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            '$percentage%',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
@@ -233,80 +322,37 @@ class ItemStatisticScreen extends StatelessWidget {
     );
   }
 
-  // Fungsi untuk membuat section pie chart
+  // Fungsi untuk membuat section pie chart - DIUPDATE
   List<PieChartSectionData> _buildPieChartSections(
-    Map<String, int> categoryCount,
-    int totalItems,
+    Map<String, int> categoryQuantity,
+    int totalQuantity,
   ) {
-    int index = 0;
-    return categoryCount.entries.map((entry) {
-      final percentage = (entry.value / totalItems * 100);
+    return categoryQuantity.entries.map((entry) {
+      final percentage = (entry.value / totalQuantity * 100);
       final color = _getCategoryColor(entry.key);
       
-      index++;
-      
       return PieChartSectionData(
-        value: entry.value.toDouble(),
-        title: '${percentage.toStringAsFixed(1)}%',
+        value: entry.value.toDouble(), // PERUBAHAN: Pakai quantity bukan jumlah item
+        title: '${entry.key}\n${percentage.toStringAsFixed(1)}%',
         color: color,
         radius: 100,
         titleStyle: TextStyle(
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: FontWeight.bold,
           color: Colors.white,
+          height: 1.2,
         ),
-        badgeWidget: _buildBadge(entry.key, entry.value),
-        badgePositionPercentageOffset: 1.4,
+        titlePositionPercentageOffset: 0.55,
       );
     }).toList();
   }
 
-  // Widget badge untuk label kategori
-  Widget _buildBadge(String category, int count) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            category,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: Colors.black87,
-            ),
-          ),
-          Text(
-            '$count items',
-            style: TextStyle(
-              fontSize: 9,
-              color: Colors.grey[600],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // Fungsi untuk mendapatkan warna kategori
   Color _getCategoryColor(String category) {
-    // Cek dulu di map default
     if (categoryColors.containsKey(category)) {
       return categoryColors[category]!;
     }
     
-    // Jika kategori custom, generate warna random tapi konsisten
     final hash = category.hashCode;
     final colors = [
       Color(0xFF5B7FC7), // Blue
